@@ -1,1 +1,19 @@
 # RoosterXP
+
+Track rested experience across your WoW Forever characters in a Windows HUD.
+
+## [⬇ Download RoosterXP for Windows (.exe)](https://github.com/box85/RoosterXP/raw/refs/heads/main/RoosterXPSetup.exe)
+
+**Recommended for Windows 10 and 11.** The installer includes the desktop HUD and the in-game addon. You only need this one download.
+
+1. Run **RoosterXPSetup.exe**. Choose your `_forever_` folder if prompted, check **Install the WoW Forever addon**, and click **Install**.
+2. Start or restart WoW Forever and check that **RoosterXP** is enabled under **AddOns**.
+3. Log in to a character below level 60, then choose **Log Out**. The character appears in the HUD the first time you return to character selection. You can stay signed in and leave WoW open.
+
+Repeat step 3 for each alt. Click a character in the HUD to see the last reading, hourly gain and rested cap.
+
+### [⬇ Download the addon only (.zip)](https://github.com/box85/RoosterXP/raw/refs/heads/main/RoosterXP-Addon.zip)
+
+Already have the HUD? Extract the ZIP and copy the **RoosterRest** folder into `World of Warcraft\_forever_\Interface\AddOns`. Keep the folder name as **RoosterRest**. It appears as **RoosterXP** in game.
+
+Check that the file is at `AddOns\RoosterRest\RoosterRest.toc`, then restart WoW. Type `/rooster` in game to check your rested XP and Well Rested rank.
