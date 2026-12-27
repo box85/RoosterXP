@@ -1,0 +1,50 @@
+name: Publish RoosterXP
+on:
+  push:
+    branches: [main]
+    paths:
+      - RoosterXP.update
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: roosterxp-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check the version, installer checksum and addon archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          title=$(head -n 1 RoosterXP.update | tr -d '\r')
+          [[ "$title" =~ ^RoosterXP\ ([0-9]+\.[0-9]+\.[0-9]+)$ ]]
+          echo "TAG=v${BASH_REMATCH[1]}" >> "$GITHUB_ENV"
+          digest=$(sed -n '2p' RoosterXP.update | tr -d '\r')
+          [[ "$digest" =~ ^[a-fA-F0-9]{64}$ ]]
+          printf '%s  RoosterXPSetup.exe\n' "$digest" | sha256sum -c -
+          unzip -tq RoosterXP-Addon.zip
+      - name: Publish both downloads once per version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --json url; then
+            echo "Keeping the existing release and download counts."
+            exit 0
+          fi
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]] || exit 0
+          gh release create "$TAG" RoosterXPSetup.exe RoosterXP-Addon.zip \
+            --target "$GITHUB_SHA" --title "RoosterXP ${TAG#v}" \
+            --notes 'Download **RoosterXPSetup.exe** for Windows. It includes the desktop HUD and the WoW Forever addon. Choose **RoosterXP-Addon.zip** only if you want to install the addon manually.'
